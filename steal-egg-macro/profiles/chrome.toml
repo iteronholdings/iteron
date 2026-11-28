@@ -1,0 +1,155 @@
+# =====================================================================
+#  크롬 바로가기 / PC 로블록스 플레이어용 프로필
+#
+#  (부가설명 : TOML 형식 설정 파일입니다. "이름 = 값" 으로 적고, [제목] 은 묶음(섹션),
+#   [[제목]] 은 '같은 종류 여러 개'(목록), # 뒤는 주석이라 프로그램이 무시해요.)
+#
+#  ※ 좌표는 전부 "게임 화면 비율" 입니다. 왼쪽 위 = [0, 0], 오른쪽 아래 = [1, 1]
+#    창 크기가 조금 바뀌어도 그대로 쓸 수 있어요.  calibrate 도구로 클릭해서 얻으세요.
+# =====================================================================
+name = "chrome"
+status_every = 60          # 몇 초마다 통계(처치 수 등)를 출력할지
+
+[backend]
+type = "window"            # window = PC 창에 키보드/마우스 입력 (게임 창이 맨 앞에 있어야 함)
+window_title = "Roblox"    # 게임 창 제목. 제목이 정확히 같은 창 → 없으면 제목에 포함된 창
+window_class = ""          # 비우면 아무 창. PC 로블록스 앱 = "WINDOWSCLIENT", 크롬 = "Chrome_WidgetWin_1"
+key_hold = 0.015           # 키 하나를 누르고 있는 시간(초)
+
+[hotkeys]
+toggle = "F8"              # 시작 / 일시정지
+stop = "F9"                # 매크로 종료
+
+[combat]
+# 무기 9개를 번갈아 누르며 공격 (2번 칸은 무기가 아닌 다른 아이템이라 뺌)
+slots = ["1", "3", "4", "5", "6", "7", "8", "9", "0"]
+switch_delay = 0.04        # 무기 바꾼 뒤 클릭까지 기다리는 시간(초). 공격이 씹히면 늘리세요
+click_delay = 0.03         # 클릭한 뒤 다음 무기로 넘어가기 전 시간(초)
+click_after_switch = true  # 무기를 바꿀 때마다 클릭(공격)
+attack_point = [0.5, 0.45] # 타겟이 없을 때 클릭할 위치
+aim_at_target = true       # 몬스터가 보이면 그 몬스터 위치를 클릭 (원거리 무기에 유리)
+
+[movement]
+character_pos = [0.5, 0.58]       # 화면에서 내 캐릭터가 서 있는 위치
+near_distance = 0.10              # 몬스터가 이보다 가까우면 멈춰서 때림
+step_seconds = 0.4                # 한 번에 움직이고 다시 판단하는 시간
+attack_seconds_after_move = 0.6   # (LD플레이어 ADB 전용) 이동 후 제자리 공격 시간
+# 몬스터가 안 보일 때 도는 순찰 경로. keys = w/a/s/d 조합 ("wd" = 오른쪽 앞 대각선)
+# 필드 밖으로 나가지 않게 앞뒤/좌우 시간을 같게 맞추는 게 좋아요.
+patrol = [
+  { keys = "w", seconds = 1.5 },
+  { keys = "d", seconds = 0.8 },
+  { keys = "s", seconds = 1.5 },
+  { keys = "a", seconds = 0.8 },
+]
+
+[vision]
+template_dir = "templates/chrome"        # 템플릿 이미지 폴더
+scale = 0.5                              # 인식할 때 화면을 줄이는 비율 (작을수록 빠르고 덜 정확)
+match_scales = [0.85, 1.0, 1.15]         # 멀리/가까이 있을 때 크기 차이 대응
+search_region = [0.0, 0.08, 1.0, 0.85]   # 몬스터를 찾을 영역 [x1, y1, x2, y2] — 위쪽 UI·아래 핫바 제외
+lost_after = 3                           # 몬스터가 n번 연속 안 보이면 처치한 것으로 판단
+
+# ---------------------------------------------------------------------
+#  일반 필드 몬스터 (3~4종류)
+#  templates : templates/chrome 폴더의 이미지 파일 이름 (calibrate 도구에서 t 키로 만들기)
+#              몬스터 몸통보다 '머리 위 이름표/체력바'를 자르는 게 훨씬 잘 잡힙니다.
+#              각도별로 여러 장 넣어도 됩니다: ["slime_1.png", "slime_2.png"]
+#  threshold : 비슷함 기준(0~1). 높을수록 엄격. calibrate 의 d 키로 점수를 보고 조정
+#  priority  : 클수록 먼저 잡음
+#  max_fight_seconds : 이 시간 안에 못 잡으면 ignore_seconds 동안 무시하고 다른 몬스터로
+#  enabled = false 로 하면 그 몬스터는 인식하지 않음
+# ---------------------------------------------------------------------
+[[monsters]]
+name = "monster1"
+templates = ["monster1.png"]
+threshold = 0.78
+priority = 1
+max_fight_seconds = 15
+
+[[monsters]]
+name = "monster2"
+templates = ["monster2.png"]
+threshold = 0.78
+priority = 1
+max_fight_seconds = 15
+
+[[monsters]]
+name = "monster3"
+templates = ["monster3.png"]
+threshold = 0.78
+priority = 1
+max_fight_seconds = 15
+
+# 파란 하트를 주는 골렘 — 피통이 커서 오래 때려야 하므로 시간을 넉넉하게.
+# 파란 하트가 필요 없으면 priority = 0 (다른 몬스터 먼저), 아예 안 잡으려면 enabled = false
+[[monsters]]
+name = "golem"
+templates = ["golem.png"]
+threshold = 0.78
+priority = 2
+max_fight_seconds = 90
+ignore_seconds = 20
+# 색으로 찾고 싶다면(예: 파란 무언가) 아래 주석을 풀고 calibrate 에서 클릭해 나온 HSV 값으로 범위를 정하세요
+# hsv_lower = [100, 150, 120]
+# hsv_upper = [125, 255, 255]
+# min_area = 80
+
+# ---------------------------------------------------------------------
+#  드래곤 (나타나면 잡기 — 가능하면)
+# ---------------------------------------------------------------------
+[dragon]
+enabled = true
+templates = ["dragon.png"]       # 드래곤 이름표 또는 '드래곤 등장' 알림 배너를 잘라서 저장
+threshold = 0.75
+check_every = 3.0                # 몇 초마다 드래곤이 있는지 확인
+max_fight_seconds = 300          # 이 시간 안에 못 잡으면 포기
+lost_after = 8                   # n번 연속 안 보이면 처치(또는 사라짐)로 판단
+dodge_every = 4.0                # 몇 초마다 좌우로 피할지 (0 = 안 피함)
+dodge_seconds = 0.5
+death_templates = []             # 죽었을 때 뜨는 화면을 잘라 넣으면 사망 시 바로 포기. 예: ["dead.png"]
+death_threshold = 0.8
+cooldown_after_death = 120       # 포기/사망 후 이 시간 동안 드래곤 무시
+cooldown_after_kill = 30         # 처치 후 이 시간 동안 드래곤 무시 (알림이 남아 있어도 다시 안 싸우게)
+
+# 드래곤이 나타나면 먼저 할 행동(예: 드래곤 위치로 이동). 필요 없으면 이대로 두세요.
+# [[dragon.on_detect]]
+# action = "move"
+# keys = "w"
+# seconds = 3
+
+# ---------------------------------------------------------------------
+#  재화 교환 (2시간마다)
+#  아래 steps 는 '예시' 입니다. 게임 화면에 맞게 순서/버튼을 바꿔주세요.
+#  click_image 의 template 은 calibrate 에서 버튼을 잘라 저장한 파일 이름입니다.
+#  ※ esc 키는 로블록스 메뉴를 열어버리니 창 닫기는 닫기(X) 버튼 클릭으로 하세요.
+# ---------------------------------------------------------------------
+[exchange]
+enabled = true
+interval_minutes = 120     # 2시간
+run_on_start = false       # true 면 매크로 시작하자마자 한 번 교환
+retry_minutes = 5          # 교환 실패하면 몇 분 뒤 다시 시도
+
+[[exchange.steps]]
+action = "click_image"
+template = "exchange_open.png"   # 교환/상점 여는 버튼
+timeout = 5
+
+[[exchange.steps]]
+action = "wait"
+seconds = 1.0
+
+[[exchange.steps]]
+action = "click_image"
+template = "exchange_confirm.png"  # 교환(전부 교환) 버튼
+timeout = 5
+
+[[exchange.steps]]
+action = "wait"
+seconds = 1.0
+
+[[exchange.steps]]
+action = "click_image"
+template = "close_button.png"     # 닫기(X) 버튼
+timeout = 5
+optional = true                   # 못 찾아도 실패로 치지 않음
